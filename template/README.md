@@ -5,7 +5,7 @@
 | コマンド        | 内容                                         |
 | --------------- | -------------------------------------------- |
 | `npm run dev`   | 開発サーバーを起動                           |
-| `npm run build` | ビルドと SSG                                 |
+| `npm run build` | ビルドと SSG (`cf build`)                    |
 | `npm run check` | 整形・lint・型チェック (Vite+ の `vp check`) |
 | `npm run fix`   | 整形と lint の自動修正                       |
 | `npm test`      | テスト (Vite+ の `vp test`)                  |
@@ -22,6 +22,8 @@ src/
 ├── handlers/     # リクエストの処理とページの描画
 └── data.ts       # サンプルの記事データ
 test/             # テスト
+scripts/
+└── vite-plugin-ssg.ts  # ビルドの最後に SSG する Vite プラグイン
 ```
 
 ## ルーティング
@@ -44,7 +46,7 @@ export const showPost = defineHandler((c) =>
 
 ## SSG
 
-`npm run build` で、パラメータのない GET ルートを静的 HTML に書き出します。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付けます。
+`cf build` (`npm run build`) の最後に、Vite プラグイン (`scripts/vite-plugin-ssg.ts`) がパラメータのない GET ルートを静的 HTML として assets に書き出します。`cf deploy` でビルドした場合も同じです。200 以外のレスポンスは書き出しません。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付けます。
 
 ```ts
 import { disableSSG, ssgParams } from "hono/ssg";
