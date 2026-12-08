@@ -20,9 +20,7 @@ jobs:
       - run: node index.js "$RUNNER_TEMP/app"
       - run: npm install --no-audit --no-fund
         working-directory: ${{ runner.temp }}/app
-      - run: npm run lint
-        working-directory: ${{ runner.temp }}/app
-      - run: npm run typecheck
+      - run: npm run check
         working-directory: ${{ runner.temp }}/app
       - run: npm test
         working-directory: ${{ runner.temp }}/app

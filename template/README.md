@@ -2,43 +2,59 @@
 
 ## コマンド
 
-| コマンド            | 内容               |
-| ------------------- | ------------------ |
-| `npm run dev`       | 開発サーバーを起動 |
-| `npm run build`     | ビルドと SSG       |
-| `npm test`          | テスト             |
-| `npm run lint`      | lint               |
-| `npm run format`    | 整形               |
-| `npm run typecheck` | 型チェック         |
+| コマンド        | 内容                                         |
+| --------------- | -------------------------------------------- |
+| `npm run dev`   | 開発サーバーを起動                           |
+| `npm run build` | ビルドと SSG (`cf build`)                    |
+| `npm run check` | 整形・lint・型チェック (Vite+ の `vp check`) |
+| `npm run fix`   | 整形と lint の自動修正                       |
+| `npm test`      | テスト (Vite+ の `vp test`)                  |
+
+`npm run check` と `npm run fix` は `.cloudflare/types` (binding の `Env` 型) も再生成します。
+
+## 構成
+
+```
+src/
+├── index.ts      # ミドルウェアと全ルートの一覧
+├── renderer.tsx  # レイアウト (c.render)
+├── style.css     # <style> に埋め込む CSS
+├── handlers/     # リクエストの処理とページの描画
+└── data.ts       # サンプルの記事データ
+test/             # テスト
+```
 
 ## ルーティング
 
-`src/routes` 以下の `index.ts` / `index.tsx` がルートになります。
+ルートはすべて `src/index.ts` に書きます。ハンドラーは `src/handlers/` に `defineHandler` で定義します。
 
-| ファイル                                | パス                               |
-| --------------------------------------- | ---------------------------------- |
-| `routes/index.tsx`                      | `/`                                |
-| `routes/posts/[id]/index.tsx`           | `/posts/:id`                       |
-| `routes/categories/[...path]/index.tsx` | `/categories/a`, `/categories/a/b` |
-
-- HTTP メソッド名（`GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `OPTIONS`）でハンドラーを export します。
-- 固定 → パラメータ → catch-all の順に優先されます。
-- 同じ URL にマッチするルートがあると起動時にエラーになります。
+```ts
+// src/index.ts
+app.get("/posts/:id", showPost);
+```
 
 ```tsx
-import type { Handler } from "hono";
+// src/handlers/posts.tsx
+import { defineHandler } from "hono/handler";
 
-export const GET: Handler = (c) =>
-	c.render(<h1>Hello</h1>, { title: "Hello", description: "説明" });
+export const showPost = defineHandler((c) =>
+  c.render(<h1>{c.req.param("id")}</h1>, { title: "記事", description: "説明" }),
+);
 ```
 
 ## SSG
 
-`ssg = true` を export すると、`npm run build` で GET を静的 HTML に書き出します。動的ルートでは `ssgParams` も必要です。
+`cf build` (`npm run build`) の最後に、`vite.config.ts` の Vite プラグイン (`ssg`) がパラメータのない GET ルートを静的 HTML として assets に書き出します。`cf deploy` でビルドした場合も同じです。200 以外のレスポンスは書き出しません。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付けます。
 
-```tsx
-export const ssg = true;
-export const ssgParams = () => [{ id: "1" }, { id: "2" }];
+```ts
+import { disableSSG, ssgParams } from "hono/ssg";
+
+app.get(
+  "/posts/:id",
+  ssgParams(() => [{ id: "1" }, { id: "2" }]),
+  showPost,
+);
+app.get("/api/health", disableSSG(), health);
 ```
 
 SSG は Node で実行するため、`cloudflare:workers` や binding は使えません。
