@@ -1,7 +1,12 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { defineConfig } from "vite";
-import ssrPlugin from "vite-ssr-components/plugin";
+import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-	plugins: [cloudflare(), ssrPlugin()],
+  plugins: [cloudflare()],
+  lint: {
+    options: {
+      typeAware: true,
+      typeCheck: true,
+    },
+  },
 });
