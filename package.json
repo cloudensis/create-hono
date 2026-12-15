@@ -23,8 +23,5 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.*\""
-  },
-  "engines": {
-    "node": ">=26"
   }
 }

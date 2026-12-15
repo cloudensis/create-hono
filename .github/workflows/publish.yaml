@@ -2,14 +2,11 @@ name: Publish
 
 on:
   release:
-    types: [published]
+    types:
+      - published
 
 permissions:
   contents: read
-
-concurrency:
-  group: publish
-  cancel-in-progress: false
 
 jobs:
   test:
