@@ -1,0 +1,39 @@
+/* デザイントークンと要素そのもののスタイル。クラスに付くスタイルは各コンポーネントの *.module.css に置く */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-2: #666666;
+  --border: #e2e2de;
+  --accent: #257de0;
+  --radius: 8px;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --border: #333333;
+    --accent: #338ced;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+a {
+  color: var(--accent);
+}
+h1 {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}

@@ -1,30 +1,30 @@
 {
-	"name": "@cloudensis/create-hono",
-	"version": "0.0.0",
-	"description": "Create a Hono application for cloudensis.",
-	"type": "module",
-	"bin": {
-		"create-hono": "index.js"
-	},
-	"scripts": {
-		"test": "node --test \"test/*.test.*\""
-	},
-	"files": [
-		"index.js",
-		"template",
-		"!template/node_modules",
-		"!template/package-lock.json",
-		"!template/.cloudflare",
-		"!template/.wrangler"
-	],
-	"engines": {
-		"node": ">=26"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/cloudensis/create-hono.git"
-	},
-	"publishConfig": {
-		"access": "public"
-	}
+  "name": "@cloudensis/create-hono",
+  "version": "0.0.0",
+  "description": "Create a Hono application for cloudensis.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudensis/create-hono.git"
+  },
+  "bin": {
+    "create-hono": "index.js"
+  },
+  "files": [
+    "index.js",
+    "template",
+    "!template/node_modules",
+    "!template/package-lock.json",
+    "!template/.cloudflare",
+    "!template/.wrangler"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.*\""
+  },
+  "engines": {
+    "node": ">=26"
+  }
 }

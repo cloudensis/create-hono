@@ -1,50 +1,48 @@
 # hono-app
 
-## コマンド
+Hono で作る Cloudflare Workers のアプリケーション
 
-| コマンド        | 内容                                         |
-| --------------- | -------------------------------------------- |
-| `npm run dev`   | 開発サーバーを起動                           |
-| `npm run build` | ビルドと SSG (`cf build`)                    |
-| `npm run check` | 整形・lint・型チェック (Vite+ の `vp check`) |
-| `npm run fix`   | 整形と lint の自動修正                       |
-| `npm test`      | テスト (Vite+ の `vp test`)                  |
+## infrastructure
 
-`npm run check` と `npm run fix` は `.cloudflare/types` (binding の `Env` 型) も再生成します。
+| component   | service            |
+| ----------- | ------------------ |
+| application | Cloudflare Workers |
 
-## 構成
+## features
+
+| path                    | 機能                                                   |
+| ----------------------- | ------------------------------------------------------ |
+| `/`                     | 記事の一覧 (SSG)                                       |
+| `/posts/:id`            | 記事 (SSG)                                             |
+| `/categories/:path{.+}` | カテゴリ以下の記事の一覧 (`/categories/tech/web` など) |
+| `/api/health`           | ヘルスチェック (JSON)                                  |
+
+## application
+
+UI は Hono の JSX を SSR するだけで、クライアントで動く JavaScript は無い。
+
+ハンドラーは `app/factory.ts` の `defineHandler` で定義し、パスなどを zod で検証する。検証済みの値は型付きでハンドラーの引数に渡る。不正なパスは 404 にする。
 
 ```
-src/
-├── index.ts      # ミドルウェアと全ルートの一覧
-├── renderer.tsx  # レイアウト (c.render)
-├── style.css     # <style> に埋め込む CSS
-├── handlers/     # リクエストの処理とページの描画
-└── data.ts       # サンプルの記事データ
-test/             # テスト
+app/
+├── index.ts          # ミドルウェアと全エンドポイントの一覧
+├── factory.ts        # AppEnv の型が付いた defineHandler・defineMiddleware
+├── handlers/         # リクエストの処理 (入力の検証・データの読み込み・ページの描画)
+├── schemas/          # zod スキーマ (パスの検証)
+├── repositories/     # データの読み書き (サンプルは配列の記事データ)
+├── lib/              # 純粋な関数
+└── views/
+    ├── layout.tsx
+    ├── global.css    # デザイントークンと要素のスタイル
+    ├── components/   # UI 部品
+    └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
-## ルーティング
+スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
 
-ルートはすべて `src/index.ts` に書きます。ハンドラーは `src/handlers/` に `defineHandler` で定義します。
+### SSG
 
-```ts
-// src/index.ts
-app.get("/posts/:id", showPost);
-```
-
-```tsx
-// src/handlers/posts.tsx
-import { defineHandler } from "hono/handler";
-
-export const showPost = defineHandler((c) =>
-  c.render(<h1>{c.req.param("id")}</h1>, { title: "記事", description: "説明" }),
-);
-```
-
-## SSG
-
-`cf build` (`npm run build`) の最後に、`vite.config.ts` の Vite プラグイン (`ssg`) がパラメータのない GET ルートを静的 HTML として assets に書き出します。`cf deploy` でビルドした場合も同じです。200 以外のレスポンスは書き出しません。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付けます。
+`cf build` (`npm run build`) の最後に、`vite.config.ts` の Vite プラグイン (`ssg`) がパラメータのない GET ルートを静的 HTML として assets に書き出す。`cf deploy` でビルドした場合も同じ。200 以外のレスポンスは書き出さない。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付ける。
 
 ```ts
 import { disableSSG, ssgParams } from "hono/ssg";
@@ -57,8 +55,24 @@ app.get(
 app.get("/api/health", disableSSG(), health);
 ```
 
-SSG は Node で実行するため、`cloudflare:workers` や binding は使えません。
+SSG は Node で実行するため、`cloudflare:workers` や binding は使えない。
 
-## デプロイ
+## development
 
-GitHub で Release を公開すると `.github/workflows/deploy.yaml` がデプロイします。リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定してください。
+```sh
+# ローカル起動
+npm ci
+npm run dev
+
+# 静的解析
+npm run check
+npm run fix
+npm run test
+
+# ビルド (SSG を含む)
+npm run build
+```
+
+## deploy
+
+GitHub で Release を公開すると `.github/workflows/deploy.yaml` がデプロイする。リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定する。

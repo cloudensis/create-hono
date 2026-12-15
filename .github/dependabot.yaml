@@ -1,0 +1,29 @@
+version: 2
+
+updates:
+  # テンプレートの依存パッケージ (ルートの package.json は依存なし)
+  - package-ecosystem: npm
+    directory: /template
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /template
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

@@ -30,6 +30,9 @@ const ssg = (): Plugin => ({
 
 export default defineConfig({
   plugins: [cloudflare(), ssg()],
+  build: {
+    minify: true,
+  },
   lint: {
     options: {
       typeAware: true,

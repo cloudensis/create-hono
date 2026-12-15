@@ -2,21 +2,28 @@ name: Test
 
 on:
   pull_request:
-  workflow_dispatch:
   workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: test-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
       - run: npm test
+      # 生成したプロジェクトで、テンプレートの CI と同じ確認をする
       - run: node index.js "$RUNNER_TEMP/app"
       - run: npm install --no-audit --no-fund
         working-directory: ${{ runner.temp }}/app
@@ -24,6 +31,8 @@ jobs:
         working-directory: ${{ runner.temp }}/app
       - run: npm test
         working-directory: ${{ runner.temp }}/app
-      - run: npm run build
+      - run: npx cf build
+        working-directory: ${{ runner.temp }}/app
+      - run: npx cf deploy --prebuilt --dry-run
         working-directory: ${{ runner.temp }}/app
       - run: node scripts/smoke-template.mjs "$RUNNER_TEMP/app"
