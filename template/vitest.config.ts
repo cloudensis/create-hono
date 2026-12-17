@@ -10,7 +10,6 @@ export default defineConfig({
     }),
   ],
   test: {
-    // 無いと ?url の href が空になる
     css: true,
   },
 });
