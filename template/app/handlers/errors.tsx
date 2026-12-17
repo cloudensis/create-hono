@@ -1,4 +1,4 @@
-import type { Context, ErrorHandler } from "hono";
+import type { ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { AppEnv } from "../types.ts";
@@ -13,15 +13,14 @@ const STATUS_TEXT: Partial<Record<ContentfulStatusCode, string>> = {
   500: "Internal Server Error",
 };
 
-const errorPage = (c: Context, status: ContentfulStatusCode) =>
-  c.html(<ErrorPage title={`${status} ${STATUS_TEXT[status] ?? "Error"}`} />, status);
-
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
+  const isApi = c.req.path.startsWith("/api/");
   if (err instanceof HTTPException) {
-    // API は Hono の応答 (検証エラーの JSON など) をそのまま返す
-    if (c.req.path.startsWith("/api/")) return err.getResponse();
-    return errorPage(c, err.status);
+    if (isApi) return err.getResponse();
+    const title = `${err.status} ${STATUS_TEXT[err.status] ?? "Error"}`;
+    return c.html(<ErrorPage title={title} />, err.status);
   }
   console.error(err);
-  return errorPage(c, 500);
+  if (isApi) return c.json({ error: "Internal Server Error" }, 500);
+  return c.html(<ErrorPage title="500 Internal Server Error" />, 500);
 };

@@ -1,4 +1,6 @@
+import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { errorHandler } from "../app/handlers/errors.tsx";
 import { request } from "./helpers.ts";
 
 describe("ページ", () => {
@@ -88,5 +90,27 @@ describe("HTTPException", () => {
     const res = await request("/api/health", crossSite);
     expect(res.status).toBe(403);
     expect(await res.text()).toBe("Forbidden");
+  });
+});
+
+describe("500", () => {
+  const app = new Hono().onError(errorHandler);
+  app.get("/page", () => {
+    throw new Error("boom");
+  });
+  app.get("/api/boom", () => {
+    throw new Error("boom");
+  });
+
+  it("ページはエラーページにする", async () => {
+    const res = await app.request("/page");
+    expect(res.status).toBe(500);
+    expect(await res.text()).toContain("500 Internal Server Error");
+  });
+
+  it("API は JSON を返す", async () => {
+    const res = await app.request("/api/boom");
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Internal Server Error" });
   });
 });
