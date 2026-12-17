@@ -61,9 +61,11 @@ it("セキュリティヘッダーを付ける", async () => {
 });
 
 it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
-  "不正なパス %s は 404",
+  "不正なパス %s は 400",
   async (path) => {
-    expect((await request(path)).status).toBe(404);
+    const res = await request(path);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("400 Bad Request");
   },
 );
 

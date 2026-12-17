@@ -1,10 +1,9 @@
 import { defineHandler } from "../factory.ts";
-import { orNotFound } from "../lib/validation.ts";
 import { listPostsInCategory } from "../repositories/posts.ts";
 import { categoryParamSchema } from "../schemas/post.ts";
 import { CategoryPage } from "../views/pages/category.tsx";
 
-export const categoryHandler = defineHandler({ param: orNotFound(categoryParamSchema) })((
+export const categoryHandler = defineHandler({ param: categoryParamSchema })((
   c,
   { param: { path } },
 ) => {
