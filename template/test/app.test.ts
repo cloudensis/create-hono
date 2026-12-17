@@ -18,6 +18,8 @@ describe("ページ", () => {
     const html = await (await request("/")).text();
     expect(html).toContain("<style>");
     expect(html).toContain("--accent");
+    expect(html).toContain("@scope (.post-list)");
+    expect(html).toContain('<ul class="post-list">');
   });
 
   it("catch-all はカテゴリの階層にマッチする", async () => {

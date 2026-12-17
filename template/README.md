@@ -38,7 +38,21 @@ app/
     └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
-スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
+スタイルは標準の CSS だけで書き、コンポーネントと同じ場所に同じ名前の `.css` を置く。外側のクラス名はファイル名と同じにし (`post-list.tsx` なら `.post-list`)、ルールは `@scope` の中に書いて効く範囲をそのコンポーネントに限定する。
+
+```css
+/* app/views/components/post-list.css */
+@scope (.post-list) {
+  :scope {
+    display: flex;
+  }
+  .title {
+    font-weight: 600;
+  }
+}
+```
+
+CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に `global.css` → 各コンポーネントの CSS の順に埋め込む。
 
 ### SSG
 
