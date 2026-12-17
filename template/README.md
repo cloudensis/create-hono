@@ -9,12 +9,12 @@ app/
 ├── index.ts          # all routes and middlewares
 ├── handlers/
 ├── schemas/          # zod schemas
-├── repositories/     # データの読み書き
+├── repositories/     # data access
 ├── lib/
 └── views/
     ├── layout.tsx
-    ├── style.css     # 全 CSS の @import
-    ├── global.css    # デザイントークンと要素のスタイル
+    ├── style.css     # @imports all CSS
+    ├── global.css    # design tokens and element styles
     ├── components/
     └── pages/
 ```
@@ -22,10 +22,12 @@ app/
 ## development
 
 ```sh
-npm ci
+npm install
 npm run dev
 npm run check
 npm run fix
 npm test
 npm run build
 ```
+
+Publishing a GitHub Release deploys the app. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the repository secrets.
