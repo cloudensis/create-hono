@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { errorHandler } from "../app/handlers/errors.tsx";
+import type { AppEnv } from "../app/types.ts";
 import { request } from "./helpers.ts";
 
 describe("ページ", () => {
@@ -94,7 +95,7 @@ describe("HTTPException", () => {
 });
 
 describe("500", () => {
-  const app = new Hono().onError(errorHandler);
+  const app = new Hono<AppEnv>().onError(errorHandler);
   app.get("/page", () => {
     throw new Error("boom");
   });
