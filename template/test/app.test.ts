@@ -37,7 +37,7 @@ describe("ページ", () => {
     const res = await request(path);
     expect(res.status).toBe(404);
     const html = await res.text();
-    expect(html).toContain("404 Not Found");
+    expect(html).toContain("<h1>404</h1>");
     expect(html).toContain("noindex");
   });
 });
@@ -68,7 +68,7 @@ it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
   async (path) => {
     const res = await request(path);
     expect(res.status).toBe(400);
-    expect(await res.text()).toContain("400 Bad Request");
+    expect(await res.text()).toContain("<h1>400</h1>");
   },
 );
 
@@ -78,7 +78,7 @@ describe("HTTPException", () => {
   it("ページはステータスに合わせたエラーページにする", async () => {
     const res = await request("/", crossSite);
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain("403 Forbidden");
+    expect(await res.text()).toContain("<h1>403</h1>");
   });
 
   it("API の 404 はエラーページにしない", async () => {
