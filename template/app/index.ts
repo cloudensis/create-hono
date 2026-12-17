@@ -3,11 +3,11 @@ import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import { disableSSG, ssgParams } from "hono/ssg";
 import { trimTrailingSlash } from "hono/trailing-slash";
-import { showCategory } from "./handlers/categories.tsx";
-import { internalServerError, notFound } from "./handlers/errors.tsx";
-import { health } from "./handlers/health.ts";
-import { showHome } from "./handlers/home.tsx";
-import { showPost } from "./handlers/posts.tsx";
+import { categoryHandler } from "./handlers/categories.tsx";
+import { errorHandler, notFoundHandler } from "./handlers/errors.tsx";
+import { healthHandler } from "./handlers/health.ts";
+import { homeHandler } from "./handlers/home.tsx";
+import { postHandler } from "./handlers/posts.tsx";
 import { listPosts } from "./repositories/posts.ts";
 import type { AppEnv } from "./types.ts";
 
@@ -27,20 +27,20 @@ app.use(
 app.use(csrf());
 app.use(trimTrailingSlash({ alwaysRedirect: true }));
 
-app.get("/", showHome);
+app.get("/", homeHandler);
 
 app.get(
   "/posts/:id",
   ssgParams(() => listPosts().map((post) => ({ id: post.id }))),
-  showPost,
+  postHandler,
 );
 
 // /categories/tech/web のような階層にもマッチする
-app.get("/categories/:path{.+}", disableSSG(), showCategory);
+app.get("/categories/:path{.+}", disableSSG(), categoryHandler);
 
-app.get("/api/health", disableSSG(), health);
+app.get("/api/health", disableSSG(), healthHandler);
 
-app.notFound(notFound);
-app.onError(internalServerError);
+app.notFound(notFoundHandler);
+app.onError(errorHandler);
 
 export default app;
