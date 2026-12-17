@@ -9,16 +9,15 @@ npm create @cloudensis/hono [project-name]
 ## development
 
 ```sh
-npm test
-
-# テンプレートの確認
 cd template
 npm install
 npm run check
 npm test
 npm run build
 cd ..
-node scripts/smoke-template.mjs template
+
+# CLI と、ビルドした template/ の成果物のテスト
+npm test
 ```
 
 Release を公開すると npm に公開される。

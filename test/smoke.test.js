@@ -1,10 +1,19 @@
-// ビルド済みのプロジェクトの成果物 (SSG・CSS) を検証する
+// ビルド済みのプロジェクト (既定は template/) の成果物を検証する
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { it } from "node:test";
+import { before, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-const assets = path.resolve(process.argv[2], ".cloudflare/output/v1/workers/default/assets");
+const project =
+  process.env.SMOKE_PROJECT ?? fileURLToPath(new URL("../template/", import.meta.url));
+const assets = path.resolve(project, ".cloudflare/output/v1/workers/default/assets");
+
+before(async () => {
+  await fs.access(assets).catch(() => {
+    throw new Error(`${project} をビルドしてから実行する (npm run build)`);
+  });
+});
 
 it("ssg のルートだけを書き出す", async () => {
   assert.ok((await fs.readdir(assets)).includes("index.html"));
