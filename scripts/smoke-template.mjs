@@ -19,6 +19,15 @@ it("ssg のルートだけを書き出す", async () => {
   assert.ok(!(await fs.readdir(assets)).includes("categories"));
 });
 
+it("<link> で読み込む CSS を assets に書き出す", async () => {
+  const assets = path.join(output, "assets");
+  const html = await fs.readFile(path.join(assets, "index.html"), "utf8");
+  const href = html.match(/<link rel="stylesheet" href="([^"]+\.css)"/)?.[1];
+  assert.ok(href, "index.html に CSS の <link> がない");
+  const css = await fs.readFile(path.join(assets, href), "utf8");
+  assert.match(css, /@scope\(\.post-list\)/);
+});
+
 it("ページを返す", async () => {
   assert.match(await body("/"), /Hono を始める/);
   assert.match(await body("/posts/1"), /Hono を始める/);

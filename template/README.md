@@ -33,12 +33,27 @@ app/
 ├── lib/              # 純粋な関数
 └── views/
     ├── layout.tsx
+    ├── style.css     # 全ページで読み込む CSS の入口 (@import の一覧)
     ├── global.css    # デザイントークンと要素のスタイル
     ├── components/   # UI 部品
     └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
-スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
+スタイルは標準の CSS だけで書き、コンポーネントと同じ場所に同じ名前の `.css` を置く。外側のクラス名はファイル名と同じにし (`post-list.tsx` なら `.post-list`)、ルールは `@scope` の中に書いて効く範囲をそのコンポーネントに限定する。
+
+```css
+/* app/views/components/post-list.css */
+@scope (.post-list) {
+  :scope {
+    display: flex;
+  }
+  .title {
+    font-weight: 600;
+  }
+}
+```
+
+CSS ファイルはすべて `app/views/style.css` に `@import` で並べる (先頭は `global.css`)。`layout.tsx` が `style.css` を `?url` で読み込み、全ページで `<link rel="stylesheet">` する。ビルドでは `@import` が 1 つにまとめられて minify され、ハッシュ付きのファイル (`/assets/style-xxxx.css`) として assets に出力される。`<style>` 要素や `style` 属性は CSP (`style-src 'self'`) で無効になるので使わない。
 
 ### SSG
 
