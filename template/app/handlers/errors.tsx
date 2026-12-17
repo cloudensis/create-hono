@@ -4,19 +4,17 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { AppEnv } from "../types.ts";
 import { ErrorPage } from "../views/pages/error.tsx";
 
-const MESSAGES: Partial<Record<ContentfulStatusCode, [string, string]>> = {
-  400: ["Bad Request", "リクエストが正しくありません"],
-  401: ["Unauthorized", "認証が必要です"],
-  403: ["Forbidden", "アクセスが拒否されました"],
-  404: ["Not Found", "ページが見つかりません"],
-  405: ["Method Not Allowed", "許可されていないメソッドです"],
-  500: ["Internal Server Error", "サーバーエラーが発生しました"],
+const STATUS_TEXT: Partial<Record<ContentfulStatusCode, string>> = {
+  400: "Bad Request",
+  401: "Unauthorized",
+  403: "Forbidden",
+  404: "Not Found",
+  405: "Method Not Allowed",
+  500: "Internal Server Error",
 };
 
-const errorPage = (c: Context, status: ContentfulStatusCode) => {
-  const [text, description] = MESSAGES[status] ?? ["Error", "エラーが発生しました"];
-  return c.html(<ErrorPage title={`${status} ${text}`} description={description} />, status);
-};
+const errorPage = (c: Context, status: ContentfulStatusCode) =>
+  c.html(<ErrorPage title={`${status} ${STATUS_TEXT[status] ?? "Error"}`} />, status);
 
 export const notFoundHandler: NotFoundHandler<AppEnv> = (c) => errorPage(c, 404);
 

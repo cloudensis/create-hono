@@ -13,7 +13,7 @@ const ssg = (): Plugin => ({
     // 全環境のビルド後に実行する
     order: "post",
     async handler({ environments: { client, ssr }, config }) {
-      if (!client || !ssr) throw new Error("ssg: client / ssr 環境が見つかりません");
+      if (!client || !ssr) throw new Error("ssg: client / ssr environment not found");
       const bundle = pathToFileURL(`${ssr.config.build.outDir}/index.js`);
       const { default: app }: { default: Hono } = await import(bundle.href);
 

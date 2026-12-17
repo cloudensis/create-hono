@@ -1,12 +1,11 @@
 import { Layout } from "../layout.tsx";
 
-type Props = { title: string; description: string };
+type Props = { title: string };
 
-export function ErrorPage({ title, description }: Props) {
+export function ErrorPage({ title }: Props) {
   return (
-    <Layout title={title} description={description} noindex>
+    <Layout title={title} description={title} noindex>
       <h1>{title}</h1>
-      <p>{description}</p>
     </Layout>
   );
 }
