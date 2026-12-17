@@ -29,7 +29,7 @@ export function Layout({ title, description, noindex, children }: Props) {
           <header class="header">
             <div class="inner">
               <a class="brand" href="/">
-                Blog
+                掲示板
               </a>
             </div>
           </header>

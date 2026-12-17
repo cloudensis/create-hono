@@ -8,7 +8,7 @@ import type { AppEnv } from "../app/factory.ts";
 const request = (path: string, init?: RequestInit) => app.request(path, init, env);
 
 describe("ページ", () => {
-  it.each(["/", "/posts/1"])("%s を表示できる", async (path) => {
+  it.each(["/", "/posts", "/posts/1"])("%s を表示できる", async (path) => {
     const res = await request(path);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/html");
@@ -18,7 +18,7 @@ describe("ページ", () => {
   });
 
   it("CSS を <link> で読み込む", async () => {
-    const html = await (await request("/")).text();
+    const html = await (await request("/posts")).text();
     expect(html).toMatch(/<link rel="stylesheet" href="[^"]+\.css"\/>/);
     expect(html).not.toContain("<style");
     expect(html).toContain('<ul class="post-list">');
@@ -30,6 +30,46 @@ describe("ページ", () => {
     const html = await res.text();
     expect(html).toContain("<h1>404</h1>");
     expect(html).toContain("noindex");
+  });
+});
+
+describe("投稿", () => {
+  const post = (fields: Record<string, string>) =>
+    request("/posts", {
+      method: "POST",
+      headers: { origin: "http://localhost", "sec-fetch-site": "same-origin" },
+      body: new URLSearchParams(fields),
+    });
+
+  it("投稿すると 303 で投稿のページへリダイレクトし、一覧にも出る", async () => {
+    const res = await post({ name: "  太郎  ", body: "本文です" });
+    expect(res.status).toBe(303);
+    const location = res.headers.get("Location")!;
+    expect(location).toMatch(/^\/posts\/\d+$/);
+    const html = await (await request(location)).text();
+    expect(html).toContain("<h1>太郎</h1>");
+    expect(html).toContain("本文です");
+    expect(await (await request("/posts")).text()).toContain(`<a href="${location}">太郎</a>`);
+  });
+
+  it("検証に失敗したら入力値とエラーを付けた一覧ページを 422 で返す", async () => {
+    const res = await post({ name: "", body: "<b>本文</b>" });
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toContain('<ul class="post-list">');
+    expect(html).toContain("名前を入力してください");
+    expect(html).toContain('aria-invalid="true" aria-describedby="name-error"');
+    expect(html).toContain("&lt;b&gt;本文&lt;/b&gt;</textarea>");
+    expect(html).not.toContain("本文を入力してください");
+  });
+
+  it("ほかのサイトからの投稿は 403", async () => {
+    const res = await request("/posts", {
+      method: "POST",
+      headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
+      body: new URLSearchParams({ name: "a", body: "b" }),
+    });
+    expect(res.status).toBe(403);
   });
 });
 

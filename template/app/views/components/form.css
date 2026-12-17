@@ -24,3 +24,20 @@
     cursor: not-allowed;
   }
 }
+
+/* ラベル・入力欄・エラーメッセージの組 */
+@scope (.field) {
+  :scope {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  label {
+    font-weight: 600;
+  }
+  .error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 0.9rem;
+  }
+}

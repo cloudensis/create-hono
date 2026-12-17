@@ -1,7 +1,7 @@
 import type { HtmlEscapedString } from "hono/utils/html";
 import { describe, expect, it } from "vitest";
 import { Button } from "../app/views/components/button.tsx";
-import { Input, Select, Textarea } from "../app/views/components/form.tsx";
+import { Field, Input, Select, Textarea } from "../app/views/components/form.tsx";
 
 const html = async (node: HtmlEscapedString | Promise<HtmlEscapedString>) =>
   (await node).toString();
@@ -33,6 +33,20 @@ describe("フォーム部品", () => {
     ).toBe('<select class="control" name="s"><option>a</option></select>');
     expect(await html(<Textarea name="t" />)).toBe(
       '<textarea class="control" name="t"></textarea>',
+    );
+  });
+});
+
+describe("Field", () => {
+  it("ラベルとエラーメッセージを入力欄に結び付ける", async () => {
+    expect(
+      await html(
+        <Field label="名前" for="name" error="必須です">
+          <Input id="name" />
+        </Field>,
+      ),
+    ).toBe(
+      '<div class="field"><label for="name">名前</label><input class="control" id="name"/><p class="error" id="name-error">必須です</p></div>',
     );
   });
 });
