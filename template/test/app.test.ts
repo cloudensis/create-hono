@@ -78,6 +78,12 @@ describe("HTTPException", () => {
     expect(await res.text()).toContain("403 Forbidden");
   });
 
+  it("API の 404 はエラーページにしない", async () => {
+    const res = await request("/api/none");
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain("<html");
+  });
+
   it("API は Hono の応答をそのまま返す", async () => {
     const res = await request("/api/health", crossSite);
     expect(res.status).toBe(403);
