@@ -1,10 +1,11 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
+import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { disableSSG, ssgParams } from "hono/ssg";
 import { trimTrailingSlash } from "hono/trailing-slash";
 import { categoryHandler } from "./handlers/categories.tsx";
-import { errorHandler, notFoundHandler } from "./handlers/errors.tsx";
+import { errorHandler } from "./handlers/errors.tsx";
 import { healthHandler } from "./handlers/health.ts";
 import { homeHandler } from "./handlers/home.tsx";
 import { postHandler } from "./handlers/posts.tsx";
@@ -40,7 +41,9 @@ app.get("/categories/:path{.+}", disableSSG(), categoryHandler);
 
 app.get("/api/health", disableSSG(), healthHandler);
 
-app.notFound(notFoundHandler);
+app.notFound(() => {
+  throw new HTTPException(404);
+});
 app.onError(errorHandler);
 
 export default app;

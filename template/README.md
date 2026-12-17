@@ -10,7 +10,6 @@ app/
 ├── handlers/
 ├── schemas/          # zod schemas
 ├── repositories/     # data access
-├── lib/
 └── views/
     ├── layout.tsx
     ├── style.css     # @imports all CSS

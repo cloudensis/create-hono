@@ -1,14 +1,15 @@
-import type { ErrorHandler, NotFoundHandler } from "hono";
+import type { ErrorHandler } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { AppEnv } from "../types.ts";
 import { ErrorPage } from "../views/pages/error.tsx";
 
-export const notFoundHandler: NotFoundHandler<AppEnv> = (c) =>
-  c.html(<ErrorPage title="404 Not Found" description="ページが見つかりません" />, 404);
-
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
+  const isApi = c.req.path.startsWith("/api/");
+  if (err instanceof HTTPException) {
+    if (isApi) return err.getResponse();
+    return c.html(<ErrorPage title={String(err.status)} />, err.status);
+  }
   console.error(err);
-  return c.html(
-    <ErrorPage title="500 Internal Server Error" description="サーバーエラーが発生しました" />,
-    500,
-  );
+  if (isApi) return c.json({ error: "Internal Server Error" }, 500);
+  return c.html(<ErrorPage title="500 Internal Server Error" />, 500);
 };

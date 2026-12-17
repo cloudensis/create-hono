@@ -1,4 +1,7 @@
+import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { errorHandler } from "../app/handlers/errors.tsx";
+import type { AppEnv } from "../app/types.ts";
 import { request } from "./helpers.ts";
 
 describe("ページ", () => {
@@ -34,7 +37,7 @@ describe("ページ", () => {
     const res = await request(path);
     expect(res.status).toBe(404);
     const html = await res.text();
-    expect(html).toContain("404 Not Found");
+    expect(html).toContain("<h1>404</h1>");
     expect(html).toContain("noindex");
   });
 });
@@ -61,8 +64,54 @@ it("セキュリティヘッダーを付ける", async () => {
 });
 
 it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
-  "不正なパス %s は 404",
+  "不正なパス %s は 400",
   async (path) => {
-    expect((await request(path)).status).toBe(404);
+    const res = await request(path);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("<h1>400</h1>");
   },
 );
+
+describe("HTTPException", () => {
+  const crossSite = { method: "POST", headers: { "sec-fetch-site": "cross-site" } };
+
+  it("ページはステータスに合わせたエラーページにする", async () => {
+    const res = await request("/", crossSite);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain("<h1>403</h1>");
+  });
+
+  it("API の 404 はエラーページにしない", async () => {
+    const res = await request("/api/none");
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain("<html");
+  });
+
+  it("API は Hono の応答をそのまま返す", async () => {
+    const res = await request("/api/health", crossSite);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toBe("Forbidden");
+  });
+});
+
+describe("500", () => {
+  const app = new Hono<AppEnv>().onError(errorHandler);
+  app.get("/page", () => {
+    throw new Error("boom");
+  });
+  app.get("/api/boom", () => {
+    throw new Error("boom");
+  });
+
+  it("ページはエラーページにする", async () => {
+    const res = await app.request("/page");
+    expect(res.status).toBe(500);
+    expect(await res.text()).toContain("500 Internal Server Error");
+  });
+
+  it("API は JSON を返す", async () => {
+    const res = await app.request("/api/boom");
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Internal Server Error" });
+  });
+});
