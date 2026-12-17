@@ -9,7 +9,5 @@ export default defineConfig({
       remoteBindings: false,
     }),
   ],
-  test: {
-    css: true,
-  },
+  test: { css: true },
 });
