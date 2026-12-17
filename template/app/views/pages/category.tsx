@@ -1,4 +1,4 @@
-import type { Post } from "../../repositories/posts.ts";
+import type { Post } from "../../schemas/post.ts";
 import { PostList } from "../components/post-list.tsx";
 import { Layout } from "../layout.tsx";
 
