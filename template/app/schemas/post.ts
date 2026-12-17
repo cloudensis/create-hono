@@ -16,7 +16,6 @@ export const postBodySchema = z
   .max(1000, "本文は 1000 文字以内にしてください")
   .brand("postBody");
 
-// 投稿フォームの入力。id は repository が採番する
 export const postInputSchema = z.object({
   name: postNameSchema,
   body: postBodySchema,

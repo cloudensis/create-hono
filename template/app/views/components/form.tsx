@@ -26,7 +26,6 @@ export function Textarea({ children, ...props }: TextareaProps) {
 
 type FieldProps = {
   label: string;
-  /** 中の入力欄の id */
   for: string;
   /** 入力欄には aria-invalid と aria-describedby={`${for}-error`} を付ける */
   error?: string | undefined;

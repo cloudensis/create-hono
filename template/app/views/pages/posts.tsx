@@ -6,7 +6,6 @@ import { Layout } from "../layout.tsx";
 
 type Props = {
   posts: Post[];
-  /** 検証に失敗したときに入力し直さなくて済むよう、送られた値を入れておく */
   values?: { name: string; body: string };
   errors?: { name?: string | undefined; body?: string | undefined };
 };

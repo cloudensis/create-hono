@@ -1,5 +1,4 @@
-// サンプルデータ。メモリに置くので、投稿は Worker が再起動すると消える。
-// 実際のアプリでは D1 などへのクエリに置き換える
+// サンプルデータ。実際のアプリでは D1 などへのクエリに置き換える
 
 import { postSchema, type Post, type PostId, type PostInput } from "../schemas/post.ts";
 

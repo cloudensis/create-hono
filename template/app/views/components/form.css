@@ -25,7 +25,6 @@
   }
 }
 
-/* ラベル・入力欄・エラーメッセージの組 */
 @scope (.field) {
   :scope {
     display: flex;

@@ -26,13 +26,10 @@ app.use(
 app.use(csrf());
 app.use(trimTrailingSlash({ alwaysRedirect: true }));
 
-// SSG: ビルド時に HTML を書き出し、Worker を通さず静的アセットとして返す
 app.get("/", homeHandler);
 
-// SSR: 投稿は書き込みで変わるので、リクエストごとに Worker で描画する
 app.get("/posts", disableSSG(), postsHandler);
 app.post("/posts", createPostHandler);
-// パスパラメータのあるルートは ssgParams を付けなければ SSG されない
 app.get("/posts/:id", postHandler);
 
 app.get("/api/health", disableSSG(), healthHandler);

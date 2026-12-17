@@ -26,7 +26,6 @@ export const createPostHandler = defineHandler({
   },
 })((c, { form }) => {
   const post = createPost(form);
-  // 再読み込みで二重に投稿しないよう、303 で投稿のページへリダイレクトする
   return c.redirect(`/posts/${post.id}`, 303);
 });
 

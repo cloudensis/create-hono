@@ -1,7 +1,6 @@
 import { Button } from "../components/button.tsx";
 import { Layout } from "../layout.tsx";
 
-// データを使わないので、ビルド時に SSG で書き出す
 export function HomePage() {
   return (
     <Layout title="掲示板" description="だれでも書き込める掲示板です。">
