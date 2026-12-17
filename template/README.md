@@ -33,6 +33,7 @@ app/
 ├── lib/              # 純粋な関数
 └── views/
     ├── layout.tsx
+    ├── style.css     # 全ページに埋め込む CSS の入口 (@import の一覧)
     ├── global.css    # デザイントークンと要素のスタイル
     ├── components/   # UI 部品
     └── pages/        # ページ (props を受け取って表示するだけ)
@@ -52,7 +53,7 @@ app/
 }
 ```
 
-CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に `global.css` → 各コンポーネントの CSS の順に埋め込む。
+CSS ファイルはすべて `app/views/style.css` に `@import` で並べる (先頭は `global.css`)。`layout.tsx` が `style.css` を `?inline` で文字列として読み込み、全ページの `<style>` に埋め込む。ビルドでは `@import` が 1 つにまとめられ、minify される。
 
 ### SSG
 

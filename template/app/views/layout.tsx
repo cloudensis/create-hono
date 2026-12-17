@@ -1,23 +1,6 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
-import globalCss from "./global.css?inline";
-
-/**
- * CSS はすべて <style> に埋め込む。global.css (トークンと要素のスタイル) を先頭に、
- * 各コンポーネントの CSS (@scope でクラスの効く範囲を限定する) を後ろに並べる
- */
-const CSS = [
-  globalCss,
-  ...Object.entries(
-    import.meta.glob<string>("./**/*.css", {
-      query: "?inline",
-      import: "default",
-      eager: true,
-    }),
-  )
-    .filter(([path]) => path !== "./global.css")
-    .map(([, css]) => css),
-].join("");
+import css from "./style.css?inline";
 
 type Props = {
   title: string;
@@ -40,7 +23,7 @@ export function Layout({ title, description, noindex, children }: Props) {
           <meta property="og:description" content={description} />
           {noindex && <meta name="robots" content="noindex, nofollow" />}
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-          <style>{raw(CSS)}</style>
+          <style>{raw(css)}</style>
         </head>
         <body class="layout">
           <header class="header">
