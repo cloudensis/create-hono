@@ -1,6 +1,8 @@
 node_modules/
-.cloudflare
-.wrangler
+.cloudflare/
+.wrangler/
+.env*
+*.log
 *.tgz
 .DS_Store
 

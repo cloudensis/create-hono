@@ -1,7 +1,5 @@
-import { describe, expect, it } from "vite-plus/test";
-import app from "../src/index.ts";
-
-const request = (path: string) => app.request(path);
+import { describe, expect, it } from "vitest";
+import { request } from "./helpers.ts";
 
 describe("ページ", () => {
   it.each(["/", "/posts/1", "/categories/tech", "/categories/tech/web"])(
@@ -10,12 +8,17 @@ describe("ページ", () => {
       const res = await request(path);
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toContain("text/html");
-      expect(await res.text()).toMatch(/^<!DOCTYPE html>/);
+      const html = await res.text();
+      expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+      expect(html).not.toContain("<script");
     },
   );
 
-  it("CSS を <style> に埋め込む", async () => {
-    expect(await (await request("/")).text()).toContain("<style>");
+  it("CSS を <link> で読み込む", async () => {
+    const html = await (await request("/")).text();
+    expect(html).toMatch(/<link rel="stylesheet" href="[^"]+\.css"\/>/);
+    expect(html).not.toContain("<style");
+    expect(html).toContain('<ul class="post-list">');
   });
 
   it("catch-all はカテゴリの階層にマッチする", async () => {
@@ -30,7 +33,9 @@ describe("ページ", () => {
   it.each(["/posts/999", "/categories/none", "/no/such/page"])("%s は 404", async (path) => {
     const res = await request(path);
     expect(res.status).toBe(404);
-    expect(await res.text()).toContain("404 Not Found");
+    const html = await res.text();
+    expect(html).toContain("404 Not Found");
+    expect(html).toContain("noindex");
   });
 });
 
@@ -46,3 +51,18 @@ it("末尾スラッシュはスラッシュなしへリダイレクトする", a
   expect(res.status).toBe(301);
   expect(new URL(res.headers.get("Location")!).pathname).toBe("/posts/1");
 });
+
+it("セキュリティヘッダーを付ける", async () => {
+  const res = await request("/");
+  const csp = res.headers.get("Content-Security-Policy");
+  expect(csp).toContain("script-src 'none'");
+  expect(csp).toContain("style-src 'self'");
+  expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+});
+
+it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
+  "不正なパス %s は 404",
+  async (path) => {
+    expect((await request(path)).status).toBe(404);
+  },
+);

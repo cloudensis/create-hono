@@ -1,64 +1,65 @@
 # hono-app
 
-## コマンド
+Hono で作る Cloudflare Workers のアプリケーション
 
-| コマンド        | 内容                                         |
-| --------------- | -------------------------------------------- |
-| `npm run dev`   | 開発サーバーを起動                           |
-| `npm run build` | ビルドと SSG (`cf build`)                    |
-| `npm run check` | 整形・lint・型チェック (Vite+ の `vp check`) |
-| `npm run fix`   | 整形と lint の自動修正                       |
-| `npm test`      | テスト (Vite+ の `vp test`)                  |
+| path                    | 機能                                   |
+| ----------------------- | -------------------------------------- |
+| `/`                     | 記事の一覧 (SSG)                       |
+| `/posts/:id`            | 記事 (SSG)                             |
+| `/categories/:path{.+}` | カテゴリ (`/categories/tech/web` など) |
+| `/api/health`           | ヘルスチェック                         |
 
-`npm run check` と `npm run fix` は `.cloudflare/types` (binding の `Env` 型) も再生成します。
+## application
 
-## 構成
+Hono の JSX を SSR し、クライアントの JavaScript は使わない。
 
 ```
-src/
-├── index.ts      # ミドルウェアと全ルートの一覧
-├── renderer.tsx  # レイアウト (c.render)
-├── style.css     # <style> に埋め込む CSS
-├── handlers/     # リクエストの処理とページの描画
-└── data.ts       # サンプルの記事データ
-test/             # テスト
+app/
+├── index.ts          # ミドルウェアと全ルート
+├── handlers/         # 入力の検証・データの読み込み・ページの描画
+├── schemas/          # zod スキーマ
+├── repositories/     # データの読み書き
+├── lib/
+└── views/
+    ├── layout.tsx
+    ├── style.css     # 全 CSS の @import
+    ├── global.css    # デザイントークンと要素のスタイル
+    ├── components/
+    └── pages/
 ```
 
-## ルーティング
+### CSS
 
-ルートはすべて `src/index.ts` に書きます。ハンドラーは `src/handlers/` に `defineHandler` で定義します。
+標準の CSS で書く (CSS Modules・Tailwind は使わない)。
 
-```ts
-// src/index.ts
-app.get("/posts/:id", showPost);
+- コンポーネントと同じ場所に同じ名前の `.css` を置き、ルールは外側のクラス (ファイル名と同じ) の `@scope` に書く。
+- CSS ファイルを足したら `style.css` に `@import` を足す。
+- `<style>` 要素と `style` 属性は CSP で無効になる。
+
+```css
+/* components/post-list.css */
+@scope (.post-list) {
+  :scope {
+    display: flex;
+  }
+  .title {
+    font-weight: 600;
+  }
+}
 ```
 
-```tsx
-// src/handlers/posts.tsx
-import { defineHandler } from "hono/handler";
+### SSG
 
-export const showPost = defineHandler((c) =>
-  c.render(<h1>{c.req.param("id")}</h1>, { title: "記事", description: "説明" }),
-);
+`npm run build` の最後に、パラメータのない GET ルートを静的 HTML として書き出す (200 のみ)。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付ける。SSG は Node で実行するため、binding は使えない。
+
+## development
+
+```sh
+npm ci
+npm run dev
+npm run check # fix で自動修正
+npm test
+npm run build
 ```
 
-## SSG
-
-`cf build` (`npm run build`) の最後に、`vite.config.ts` の Vite プラグイン (`ssg`) がパラメータのない GET ルートを静的 HTML として assets に書き出します。`cf deploy` でビルドした場合も同じです。200 以外のレスポンスは書き出しません。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付けます。
-
-```ts
-import { disableSSG, ssgParams } from "hono/ssg";
-
-app.get(
-  "/posts/:id",
-  ssgParams(() => [{ id: "1" }, { id: "2" }]),
-  showPost,
-);
-app.get("/api/health", disableSSG(), health);
-```
-
-SSG は Node で実行するため、`cloudflare:workers` や binding は使えません。
-
-## デプロイ
-
-GitHub で Release を公開すると `.github/workflows/deploy.yaml` がデプロイします。リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定してください。
+Release を公開すると deploy される。リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が必要。
