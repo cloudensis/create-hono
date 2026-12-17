@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  # テンプレートの依存パッケージ (ルートの package.json は依存なし)
+  # ルートの package.json は依存なし
   - package-ecosystem: npm
     directory: /template
     schedule:

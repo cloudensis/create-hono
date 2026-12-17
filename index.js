@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// npm create @cloudensis/hono [project-name]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { stdin, stdout } from "node:process";
@@ -9,7 +8,6 @@ import { fileURLToPath } from "node:url";
 const TEMPLATE_DIR = fileURLToPath(new URL("./template/", import.meta.url));
 const TEMPLATE_NAME = "hono-app";
 
-/** npm のパッケージ名・Worker 名として使える形に整える */
 const toPackageName = (name) =>
   name
     .trim()
@@ -45,13 +43,13 @@ if (!(await isEmptyDir(root))) {
   process.exit(1);
 }
 
-// ローカルの template/ で動かしたときの生成物はコピーしない
+// template/ で動作確認したときの生成物
 const IGNORED = new Set(["node_modules", "package-lock.json", ".cloudflare", ".wrangler"]);
 await fs.cp(TEMPLATE_DIR, root, {
   recursive: true,
   filter: (src) => !IGNORED.has(path.relative(TEMPLATE_DIR, src).split(path.sep)[0]),
 });
-// npm は .gitignore・.npmrc を公開しないため、_gitignore・_npmrc として同梱している
+// npm は .gitignore・.npmrc を公開しない
 for (const name of ["gitignore", "npmrc"]) {
   await fs.rename(path.join(root, `_${name}`), path.join(root, `.${name}`));
 }

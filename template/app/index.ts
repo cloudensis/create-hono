@@ -27,20 +27,17 @@ app.use(
 app.use(csrf());
 app.use(trimTrailingSlash({ alwaysRedirect: true }));
 
-// トップページ (SSG)
 app.get("/", showHome);
 
-// 記事 (SSG: ssgParams のパラメータごとに書き出す)
 app.get(
   "/posts/:id",
   ssgParams(() => listPosts().map((post) => ({ id: post.id }))),
   showPost,
 );
 
-// カテゴリ (/categories/tech や /categories/tech/web にマッチする)
+// /categories/tech/web のような階層にもマッチする
 app.get("/categories/:path{.+}", disableSSG(), showCategory);
 
-// API
 app.get("/api/health", disableSSG(), health);
 
 app.notFound(notFound);

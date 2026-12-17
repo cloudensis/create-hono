@@ -1,4 +1,4 @@
-// CI 用: `npm run build` 済みのプロジェクトの成果物を検証する
+// ビルド済みのプロジェクトの成果物を検証する
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";

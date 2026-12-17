@@ -16,7 +16,6 @@ jobs:
         with:
           node-version: 26
       - run: npm test
-      # 生成したプロジェクトで、テンプレートの CI と同じ確認をする
       - run: node index.js "$RUNNER_TEMP/app"
       - run: npm install --no-audit --no-fund
         working-directory: ${{ runner.temp }}/app
