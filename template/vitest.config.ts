@@ -9,8 +9,5 @@ export default defineConfig({
       remoteBindings: false,
     }),
   ],
-  test: {
-    // 無いと ?url の href が空になる
-    css: true,
-  },
+  test: { css: true },
 });
