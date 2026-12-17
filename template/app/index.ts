@@ -32,7 +32,7 @@ app.get("/", homeHandler);
 
 app.get(
   "/posts/:id",
-  ssgParams(() => listPosts().map((post) => ({ id: post.id }))),
+  ssgParams(() => listPosts().map((post) => ({ id: post.id.toString() }))),
   postHandler,
 );
 
