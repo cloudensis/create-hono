@@ -9,14 +9,12 @@ npm create @cloudensis/hono [project-name]
 ## development
 
 ```sh
-cd template
-npm install
-npm run check
+# template/ をビルドして、CLI とビルドの成果物をテストする
 npm test
-npm run build
-cd ..
 
-# CLI と、ビルドした template/ の成果物のテスト
+# テンプレートの確認
+cd template
+npm run check
 npm test
 ```
 
