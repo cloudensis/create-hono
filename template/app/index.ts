@@ -41,7 +41,9 @@ app.get("/categories/:path{.+}", disableSSG(), categoryHandler);
 
 app.get("/api/health", disableSSG(), healthHandler);
 
-app.notFound((c) => errorHandler(new HTTPException(404), c));
+app.notFound(() => {
+  throw new HTTPException(404);
+});
 app.onError(errorHandler);
 
 export default app;
