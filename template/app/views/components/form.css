@@ -1,0 +1,26 @@
+/* input・select・textarea。button と同じ高さにそろえる */
+@scope (.control) {
+  :scope {
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--surface);
+  }
+  :scope:is([type="checkbox"], [type="radio"]) {
+    width: auto;
+    height: auto;
+  }
+  :scope:is(textarea) {
+    height: auto;
+    padding: 6px 10px;
+  }
+  :scope[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  :scope:disabled {
+    color: var(--text-2);
+    cursor: not-allowed;
+  }
+}
