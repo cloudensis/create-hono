@@ -66,3 +66,19 @@ it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
     expect((await request(path)).status).toBe(404);
   },
 );
+
+describe("HTTPException", () => {
+  const crossSite = { method: "POST", headers: { "sec-fetch-site": "cross-site" } };
+
+  it("ページはステータスに合わせたエラーページにする", async () => {
+    const res = await request("/", crossSite);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain("403 Forbidden");
+  });
+
+  it("API は Hono の応答をそのまま返す", async () => {
+    const res = await request("/api/health", crossSite);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toBe("Forbidden");
+  });
+});
