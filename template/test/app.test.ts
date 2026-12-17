@@ -8,17 +8,14 @@ import type { AppEnv } from "../app/factory.ts";
 const request = (path: string, init?: RequestInit) => app.request(path, init, env);
 
 describe("ページ", () => {
-  it.each(["/", "/posts/1", "/categories/tech", "/categories/tech/web"])(
-    "%s を表示できる",
-    async (path) => {
-      const res = await request(path);
-      expect(res.status).toBe(200);
-      expect(res.headers.get("Content-Type")).toContain("text/html");
-      const html = await res.text();
-      expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
-      expect(html).not.toContain("<script");
-    },
-  );
+  it.each(["/", "/posts/1"])("%s を表示できる", async (path) => {
+    const res = await request(path);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    const html = await res.text();
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).not.toContain("<script");
+  });
 
   it("CSS を <link> で読み込む", async () => {
     const html = await (await request("/")).text();
@@ -27,16 +24,7 @@ describe("ページ", () => {
     expect(html).toContain('<ul class="post-list">');
   });
 
-  it("catch-all はカテゴリの階層にマッチする", async () => {
-    const tech = await (await request("/categories/tech")).text();
-    expect(tech).toContain("Hono を始める");
-    expect(tech).toContain("Cloudflare Workers");
-    const web = await (await request("/categories/tech/web")).text();
-    expect(web).toContain("Hono を始める");
-    expect(web).not.toContain("Cloudflare Workers");
-  });
-
-  it.each(["/posts/999", "/categories/none", "/no/such/page"])("%s は 404", async (path) => {
+  it.each(["/posts/999", "/no/such/page"])("%s は 404", async (path) => {
     const res = await request(path);
     expect(res.status).toBe(404);
     const html = await res.text();
@@ -66,14 +54,11 @@ it("セキュリティヘッダーを付ける", async () => {
   expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
 });
 
-it.each(["/posts/abc", "/categories/Tech", "/categories/tech//web"])(
-  "不正なパス %s は 400",
-  async (path) => {
-    const res = await request(path);
-    expect(res.status).toBe(400);
-    expect(await res.text()).toContain("<h1>400</h1>");
-  },
-);
+it("不正なパスは 400", async () => {
+  const res = await request("/posts/abc");
+  expect(res.status).toBe(400);
+  expect(await res.text()).toContain("<h1>400</h1>");
+});
 
 describe("HTTPException", () => {
   const crossSite = { method: "POST", headers: { "sec-fetch-site": "cross-site" } };

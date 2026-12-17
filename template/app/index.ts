@@ -4,7 +4,6 @@ import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { disableSSG, ssgParams } from "hono/ssg";
 import { trimTrailingSlash } from "hono/trailing-slash";
-import { categoryHandler } from "./handlers/categories.tsx";
 import { errorHandler } from "./handlers/errors.tsx";
 import { healthHandler } from "./handlers/health.ts";
 import { homeHandler } from "./handlers/home.tsx";
@@ -35,9 +34,6 @@ app.get(
   ssgParams(() => listPosts().map((post) => ({ id: post.id.toString() }))),
   postHandler,
 );
-
-// /categories/tech/web のような階層にもマッチする
-app.get("/categories/:path{.+}", disableSSG(), categoryHandler);
 
 app.get("/api/health", disableSSG(), healthHandler);
 
