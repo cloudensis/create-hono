@@ -52,6 +52,8 @@ app/
 
 `npm run build` の最後に、パラメータのない GET ルートを静的 HTML として書き出す (200 のみ)。書き出さないルートには `disableSSG()`、動的ルートには `ssgParams()` を付ける。SSG は Node で実行するため、binding は使えない。
 
+静的アセットは Worker を通らないので、`/` のレスポンスのヘッダー (`secureHeaders` など) を `_headers` に書き出して付ける。
+
 ## development
 
 ```sh

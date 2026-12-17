@@ -17,9 +17,19 @@ const ssg = (): Plugin => ({
       const bundle = pathToFileURL(`${ssr.config.build.outDir}/index.js`);
       const { default: app }: { default: Hono } = await import(bundle.href);
 
-      const result = await toSSG(app, fs, { dir: client.config.build.outDir });
+      const dir = client.config.build.outDir;
+      const result = await toSSG(app, fs, { dir });
       if (!result.success) throw result.error;
       for (const file of result.files) config.logger.info(`ssg: ${file}`);
+
+      // 静的アセットは Worker を通らないので、Worker が付けるヘッダーを _headers で付ける
+      const headers = [...(await app.request("/")).headers].filter(
+        ([name]) => name !== "content-type",
+      );
+      await fs.appendFile(
+        `${dir}/_headers`,
+        `/*\n${headers.map(([n, v]) => `  ${n}: ${v}\n`).join("")}`,
+      );
     },
   },
 });
