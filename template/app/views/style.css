@@ -1,4 +1,4 @@
-/* 全ページの <style> に埋め込む CSS。CSS ファイルを足したらここに @import を足す */
+/* 全ページで読み込む CSS の入口。CSS ファイルを足したらここに @import を足す */
 @import "./global.css";
 @import "./layout.css";
 @import "./components/post-list.css";

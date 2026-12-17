@@ -14,11 +14,10 @@ describe("ページ", () => {
     },
   );
 
-  it("CSS を <style> に埋め込む", async () => {
+  it("CSS を <link> で読み込む", async () => {
     const html = await (await request("/")).text();
-    expect(html).toContain("<style>");
-    expect(html).toContain("--accent");
-    expect(html).toContain("@scope (.post-list)");
+    expect(html).toMatch(/<link rel="stylesheet" href="[^"]+\.css"\/>/);
+    expect(html).not.toContain("<style");
     expect(html).toContain('<ul class="post-list">');
   });
 
@@ -55,7 +54,10 @@ it("末尾スラッシュはスラッシュなしへリダイレクトする", a
 
 it("セキュリティヘッダーを付ける", async () => {
   const res = await request("/");
-  expect(res.headers.get("Content-Security-Policy")).toContain("script-src 'none'");
+  const csp = res.headers.get("Content-Security-Policy");
+  expect(csp).toContain("script-src 'none'");
+  expect(csp).toContain("style-src 'self'");
+  expect(csp).not.toContain("unsafe-inline");
   expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
 });
 

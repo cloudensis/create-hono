@@ -11,7 +11,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    // layout.tsx が ?inline で読み込む CSS をテストでも処理する (無いと空文字列になる)
+    // layout.tsx が ?url で読み込む CSS をテストでも処理する (無いと href が空になる)
     css: true,
   },
 });
