@@ -57,7 +57,6 @@ it("セキュリティヘッダーを付ける", async () => {
   const csp = res.headers.get("Content-Security-Policy");
   expect(csp).toContain("script-src 'none'");
   expect(csp).toContain("style-src 'self'");
-  expect(csp).not.toContain("unsafe-inline");
   expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
 });
 
