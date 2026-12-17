@@ -12,8 +12,7 @@ app/
 ├── repositories/     # data access
 └── views/
     ├── layout.tsx
-    ├── style.css     # @imports all CSS
-    ├── global.css    # design tokens and element styles
+    ├── global.css    # design tokens, element styles and @imports of all CSS
     ├── components/
     └── pages/
 ```

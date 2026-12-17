@@ -1,6 +1,6 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
-import styleHref from "./style.css?url";
+import globalHref from "./global.css?url";
 
 type Props = {
   title: string;
@@ -23,7 +23,7 @@ export function Layout({ title, description, noindex, children }: Props) {
           <meta property="og:description" content={description} />
           {noindex && <meta name="robots" content="noindex, nofollow" />}
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-          <link rel="stylesheet" href={styleHref} />
+          <link rel="stylesheet" href={globalHref} />
         </head>
         <body class="layout">
           <header class="header">

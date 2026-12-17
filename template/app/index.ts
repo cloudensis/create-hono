@@ -10,7 +10,7 @@ import { healthHandler } from "./handlers/health.ts";
 import { homeHandler } from "./handlers/home.tsx";
 import { postHandler } from "./handlers/posts.tsx";
 import { listPosts } from "./repositories/posts.ts";
-import type { AppEnv } from "./types.ts";
+import type { AppEnv } from "./factory.ts";
 
 const app = new Hono<AppEnv>();
 
