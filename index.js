@@ -54,15 +54,21 @@ for (const name of ["gitignore", "npmrc"]) {
   await fs.rename(path.join(root, `_${name}`), path.join(root, `.${name}`));
 }
 
+// Cloudflare は UTC で未来の日付を受け付けない
+const today = new Date().toISOString().slice(0, 10);
 const replacements = {
-  "package.json": [`"${TEMPLATE_NAME}"`, `"${name}"`],
-  "cloudflare.config.ts": [`"${TEMPLATE_NAME}"`, `"${name}"`],
-  "README.md": [`# ${TEMPLATE_NAME}\n`, `# ${name}\n`],
+  "package.json": [[`"${TEMPLATE_NAME}"`, `"${name}"`]],
+  "cloudflare.config.ts": [
+    [`"${TEMPLATE_NAME}"`, `"${name}"`],
+    [/compatibilityDate: "[\d-]+"/, `compatibilityDate: "${today}"`],
+  ],
+  "README.md": [[`# ${TEMPLATE_NAME}\n`, `# ${name}\n`]],
 };
-for (const [file, [from, to]] of Object.entries(replacements)) {
+for (const [file, pairs] of Object.entries(replacements)) {
   const filePath = path.join(root, file);
-  const content = await fs.readFile(filePath, "utf8");
-  await fs.writeFile(filePath, content.replace(from, to));
+  let content = await fs.readFile(filePath, "utf8");
+  for (const [from, to] of pairs) content = content.replace(from, to);
+  await fs.writeFile(filePath, content);
 }
 
 const relative = path.relative(process.cwd(), root) || ".";

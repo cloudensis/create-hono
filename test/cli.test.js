@@ -45,6 +45,12 @@ describe("プロジェクトの生成", () => {
     assert.match(await read("README.md"), /^# my-app\n/);
   });
 
+  it("compatibilityDate を今日 (UTC) にする", async () => {
+    const config = await fs.readFile(path.join(root, "cloudflare.config.ts"), "utf8");
+    const today = new Date().toISOString().slice(0, 10);
+    assert.match(config, new RegExp(`compatibilityDate: "${today}"`));
+  });
+
   for (const name of ["gitignore", "npmrc"]) {
     it(`_${name} を .${name} にリネームする`, () => {
       assert.ok(existsSync(path.join(root, `.${name}`)));

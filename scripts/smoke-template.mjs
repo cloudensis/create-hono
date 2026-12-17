@@ -20,3 +20,10 @@ it("<link> で読み込む CSS を assets に書き出す", async () => {
   const css = await fs.readFile(path.join(assets, href), "utf8");
   assert.match(css, /@scope\(\.post-list\)/);
 });
+
+it("Worker と同じセキュリティヘッダーを _headers で付ける", async () => {
+  const headers = await fs.readFile(path.join(assets, "_headers"), "utf8");
+  assert.match(headers, /^\/\*\n/);
+  assert.match(headers, /content-security-policy: default-src 'self'; script-src 'none'/);
+  assert.doesNotMatch(headers, /^  content-type:/m);
+});
