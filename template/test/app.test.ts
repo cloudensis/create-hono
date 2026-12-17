@@ -1,8 +1,11 @@
+import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { errorHandler } from "../app/handlers/errors.tsx";
-import type { AppEnv } from "../app/types.ts";
-import { request } from "./helpers.ts";
+import app from "../app/index.ts";
+import type { AppEnv } from "../app/factory.ts";
+
+const request = (path: string, init?: RequestInit) => app.request(path, init, env);
 
 describe("ページ", () => {
   it.each(["/", "/posts/1", "/categories/tech", "/categories/tech/web"])(

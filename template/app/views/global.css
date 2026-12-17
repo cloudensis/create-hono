@@ -1,3 +1,7 @@
+@import "./layout.css";
+@import "./components/post-list.css";
+@import "./pages/post.css";
+
 /* デザイントークンと要素のスタイル */
 :root {
   color-scheme: light dark;
