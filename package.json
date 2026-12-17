@@ -22,6 +22,7 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.*\""
+    "build:template": "npm install --prefix template --ignore-scripts --no-audit --no-fund && npm run build --prefix template",
+    "test": "npm run build:template && node --test \"test/*.test.*\""
   }
 }

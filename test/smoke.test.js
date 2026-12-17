@@ -1,10 +1,13 @@
-// ビルド済みのプロジェクトの成果物 (SSG・CSS) を検証する
+// ビルドした template/ の成果物を検証する
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-const assets = path.resolve(process.argv[2], ".cloudflare/output/v1/workers/default/assets");
+const assets = fileURLToPath(
+  new URL("../template/.cloudflare/output/v1/workers/default/assets/", import.meta.url),
+);
 
 it("ssg のルートだけを書き出す", async () => {
   assert.ok((await fs.readdir(assets)).includes("index.html"));

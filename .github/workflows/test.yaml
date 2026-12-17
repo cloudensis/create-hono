@@ -27,4 +27,3 @@ jobs:
         working-directory: ${{ runner.temp }}/app
       - run: npx cf deploy --prebuilt --dry-run
         working-directory: ${{ runner.temp }}/app
-      - run: node scripts/smoke-template.mjs "$RUNNER_TEMP/app"
