@@ -17,6 +17,12 @@ describe("app", () => {
     expect(await res.text()).toContain("<h1>404</h1>");
   });
 
+  it("存在しない API は 404 の JSON", async () => {
+    const res = await request("/api/no/such/endpoint");
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "404" });
+  });
+
   it("セキュリティヘッダーを付ける", async () => {
     const res = await request("/api/health");
     expect(res.headers.get("Content-Security-Policy")).toContain("script-src 'none'");

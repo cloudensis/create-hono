@@ -6,7 +6,7 @@ import { ErrorPage } from "../views/pages/error.tsx";
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   const isApi = c.req.path.startsWith("/api/");
   if (err instanceof HTTPException) {
-    if (isApi) return err.getResponse();
+    if (isApi) return c.json({ error: err.message || String(err.status) }, err.status);
     return c.html(<ErrorPage title={String(err.status)} />, err.status);
   }
   console.error(err);
