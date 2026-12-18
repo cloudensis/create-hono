@@ -1,4 +1,3 @@
-import { Button } from "../components/button.tsx";
 import { Layout } from "../layout.tsx";
 
 export function HomePage() {
@@ -7,9 +6,7 @@ export function HomePage() {
       <h1>掲示板</h1>
       <p>だれでも書き込める掲示板です。</p>
       <p>
-        <Button href="/posts" variant="primary">
-          投稿を見る
-        </Button>
+        <a href="/posts">投稿を見る</a>
       </p>
     </Layout>
   );

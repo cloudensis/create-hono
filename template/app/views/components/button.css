@@ -10,7 +10,6 @@
     background: var(--surface);
     color: var(--text);
     white-space: nowrap;
-    text-decoration: none;
     cursor: pointer;
   }
   :scope[data-variant="primary"] {
