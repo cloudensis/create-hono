@@ -10,10 +10,8 @@ const assets = fileURLToPath(
 );
 
 it("ssg のルートだけを書き出す", async () => {
-  assert.ok((await fs.readdir(assets)).includes("index.html"));
-  const posts = await fs.readdir(path.join(assets, "posts"));
-  assert.deepEqual(posts.sort(), ["1.html", "2.html", "3.html"]);
-  assert.ok(!(await fs.readdir(assets)).includes("api"));
+  const html = (await fs.readdir(assets, { recursive: true })).filter((f) => f.endsWith(".html"));
+  assert.deepEqual(html, ["index.html"]);
 });
 
 it("<link> で読み込む CSS を assets に書き出す", async () => {

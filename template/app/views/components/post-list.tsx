@@ -7,7 +7,8 @@ export function PostList({ posts }: Props) {
     <ul class="post-list">
       {posts.map((post) => (
         <li>
-          <a href={`/posts/${post.id}`}>{post.title}</a>
+          <a href={`/posts/${post.id}`}>{post.name}</a>
+          <p>{post.body}</p>
         </li>
       ))}
     </ul>

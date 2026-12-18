@@ -1,4 +1,4 @@
-import type { JSX } from "hono/jsx";
+import type { Child, JSX } from "hono/jsx";
 
 type InputProps = Omit<JSX.IntrinsicElements["input"], "class">;
 type SelectProps = Omit<JSX.IntrinsicElements["select"], "class">;
@@ -21,5 +21,27 @@ export function Textarea({ children, ...props }: TextareaProps) {
     <textarea class="control" {...props}>
       {children}
     </textarea>
+  );
+}
+
+type FieldProps = {
+  label: string;
+  for: string;
+  /** 入力欄には aria-invalid と aria-describedby={`${for}-error`} を付ける */
+  error?: string | undefined;
+  children: Child;
+};
+
+export function Field({ label, for: id, error, children }: FieldProps) {
+  return (
+    <div class="field">
+      <label for={id}>{label}</label>
+      {children}
+      {error && (
+        <p class="error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

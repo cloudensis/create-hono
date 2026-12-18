@@ -3,6 +3,7 @@
 @import "./components/button.css";
 @import "./components/form.css";
 @import "./components/post-list.css";
+@import "./pages/posts.css";
 
 /* デザイントークンと要素のスタイル */
 :root {
