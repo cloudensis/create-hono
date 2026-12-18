@@ -16,11 +16,14 @@ export const postBodySchema = z
   .max(1000, "本文は 1000 文字以内にしてください")
   .brand("postBody");
 
-export const postInputSchema = z.object({
-  name: postNameSchema,
-  body: postBodySchema,
-});
-export type PostInput = z.infer<typeof postInputSchema>;
-
-export const postSchema = postInputSchema.extend({ id: postIdSchema }).brand("post");
+export const postSchema = z
+  .object({
+    id: postIdSchema,
+    name: postNameSchema,
+    body: postBodySchema,
+  })
+  .brand("post");
 export type Post = z.infer<typeof postSchema>;
+
+export const postInputSchema = postSchema.omit({ id: true });
+export type PostInput = z.infer<typeof postInputSchema>;
