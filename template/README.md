@@ -28,4 +28,4 @@ npm test
 npm run build
 ```
 
-Publishing a GitHub Release deploys the app. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the repository secrets.
+Merging into main deploys the app. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the repository secrets.
