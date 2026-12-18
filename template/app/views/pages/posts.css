@@ -1,7 +1,6 @@
 @scope (.posts-page) {
   form {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 16px;
     max-width: 640px;
     margin-top: 24px;
