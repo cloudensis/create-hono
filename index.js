@@ -63,6 +63,7 @@ const replacements = {
     [/compatibilityDate: "[\d-]+"/, `compatibilityDate: "${today}"`],
   ],
   "README.md": [[`# ${TEMPLATE_NAME}\n`, `# ${name}\n`]],
+  ".github/workflows/preview.yaml": [[`WORKER_NAME: ${TEMPLATE_NAME}\n`, `WORKER_NAME: ${name}\n`]],
 };
 for (const [file, pairs] of Object.entries(replacements)) {
   const filePath = path.join(root, file);
