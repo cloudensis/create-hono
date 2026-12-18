@@ -1,7 +1,6 @@
 @scope (.post-list) {
   :scope {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 8px;
     padding: 16px;
     background: var(--surface);

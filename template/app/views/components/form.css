@@ -5,7 +5,7 @@
     height: var(--control-height);
     padding: 0 10px;
     border: 1px solid var(--border);
-    border-radius: var(--control-radius);
+    border-radius: var(--radius);
     background: var(--surface);
   }
   :scope:is([type="checkbox"], [type="radio"]) {
@@ -19,24 +19,17 @@
   :scope[aria-invalid="true"] {
     border-color: var(--danger);
   }
-  :scope:disabled {
-    color: var(--text-2);
-    cursor: not-allowed;
-  }
 }
 
 @scope (.field) {
   :scope {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 4px;
   }
   label {
     font-weight: 600;
   }
   .error {
-    margin: 0;
     color: var(--danger);
-    font-size: 0.9rem;
   }
 }

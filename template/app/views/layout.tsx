@@ -27,13 +27,11 @@ export function Layout({ title, description, noindex, children }: Props) {
         </head>
         <body class="layout">
           <header class="header">
-            <div class="inner">
-              <a class="brand" href="/">
-                掲示板
-              </a>
-            </div>
+            <a class="brand" href="/">
+              掲示板
+            </a>
           </header>
-          <main class="main">{children}</main>
+          <main>{children}</main>
         </body>
       </html>
     </>
