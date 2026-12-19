@@ -43,6 +43,7 @@ describe("プロジェクトの生成", () => {
     assert.equal(JSON.parse(await read("package.json")).name, "my-app");
     assert.match(await read("cloudflare.config.ts"), /name: "my-app"/);
     assert.match(await read("README.md"), /^# my-app\n/);
+    assert.match(await read(".github/workflows/preview.yaml"), /WORKER_NAME: my-app\n/);
   });
 
   it("compatibilityDate を今日 (UTC) にする", async () => {
